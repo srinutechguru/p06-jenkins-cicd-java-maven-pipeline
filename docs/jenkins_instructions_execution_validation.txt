@@ -1,0 +1,33 @@
+================================================================================
+p06-jenkins-cicd-java-maven-pipeline — JENKINS DIRECT CI/CD RUNBOOK (Jenkinsfile)
+================================================================================
+
+1. Required Jenkins Tools & Credentials (Manage Jenkins)
+   - Tools:
+       * JDK named "jdk17"
+       * Maven named "maven3"
+   - Credentials:
+       * sonarqube-token      (Secret text)       -> http://localhost:9000
+       * nexus-creds          (Username/Password) -> http://localhost:808
+       * dockerhub-creds      (Username/Password) -> srinutechguru
+       * kind-cka-kubeconfig  (Secret file)       -> ~/.kube/config (kind-cka)
+       * slack-webhook-url    (Secret text)       -> #srinutechguru-cicd
+
+2. Create Pipeline Job
+   - Name: p06-java-cicd-direct
+   - Type: Pipeline
+   - Definition: Pipeline script from SCM (Git)
+   - Repo: https://github.com/srinutechguru/p06-jenkins-cicd-java-maven-pipeline.git
+   - Branch: */main
+   - Script Path: Jenkinsfile
+
+3. Pipeline Flow (13 Stages)
+   Checkout -> mvn clean package (JUnit 5) -> SonarQube SAST ->
+   Nexus JAR Upload -> Docker Build -> Trivy CVE Scan -> Docker Hub Push ->
+   Deploy dev -> [Manual Approval] qa -> perf -> uat -> pre-prod -> prod
+
+4. Validation
+   - Verify build #1 pushes srinutechguru/p06-java-cicd:v1.0.1 to Docker Hub.
+   - Verify p06-dev pods run the new tag:
+       kubectl get deploy java-cicd -n p06-dev -o jsonpath='{.spec.template.spec.containers[0].image}'
+   - Verify Slack notification appears in #srinutechguru-cicd.
