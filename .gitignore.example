@@ -1,0 +1,9 @@
+.env
+app/target/
+*.jar
+*.war
+*.log
+.DS_Store
+.scannerwork/
+.idea/
+*.iml
