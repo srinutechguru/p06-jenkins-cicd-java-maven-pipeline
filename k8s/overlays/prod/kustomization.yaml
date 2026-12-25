@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: p06-prod
+resources:
+  - ../../base
+labels:
+  - includeSelectors: false
+    includeTemplates: true
+    pairs:
+      env: prod
+replicas:
+  - name: java-cicd
+    count: 3
+patches:
+  - target:
+      kind: Deployment
+      name: java-cicd
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/env/0/value
+        value: "prod"

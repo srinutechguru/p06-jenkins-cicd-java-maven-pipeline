@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: java-cicd
+  labels:
+    app: java-cicd
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: java-cicd
+  template:
+    metadata:
+      labels:
+        app: java-cicd
+    spec:
+      containers:
+        - name: java-cicd
+          image: srinutechguru/p06-java-cicd:v1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: APP_ENV
+              value: dev
+            - name: PORT
+              value: "8080"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 8
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "300m"
+              memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: java-cicd
+  labels:
+    app: java-cicd
+spec:
+  type: ClusterIP
+  selector:
+    app: java-cicd
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080

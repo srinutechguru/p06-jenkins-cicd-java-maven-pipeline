@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: p06-java-cicd-envs
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - env: dev
+            namespace: p06-dev
+          - env: qa
+            namespace: p06-qa
+          - env: perf
+            namespace: p06-perf
+          - env: uat
+            namespace: p06-uat
+          - env: pre-prod
+            namespace: p06-pre-prod
+          - env: prod
+            namespace: p06-prod
+  template:
+    metadata:
+      name: "p06-{{env}}"
+      labels:
+        app: p06-jenkins-cicd-java-maven-pipeline
+        env: "{{env}}"
+    spec:
+      project: default
+      source:
+        repoURL: "https://github.com/srinutechguru/p06-jenkins-cicd-java-maven-pipeline.git"
+        targetRevision: HEAD
+        path: "k8s/overlays/{{env}}"
+      destination:
+        server: "https://kubernetes.default.svc"
+        namespace: "{{namespace}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ApplyOutOfSyncOnly=true
+          - ServerSideApply=true
